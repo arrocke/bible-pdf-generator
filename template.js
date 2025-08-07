@@ -2,7 +2,7 @@
 /** @param {{ books: { bookName: string; bookCode: string; chapterCount: number }[] }} */
 export function render({ books }) {
     let bookContent = renderBookIndex({ books });
-    for (const book of books.slice(0, 1)) {
+    for (const book of books) {
         bookContent += renderBook(book)
     }
 
@@ -16,11 +16,26 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
         \\fancyhead[R]{\\hyperlink{index}{Book Index}\\quad\\hyperlink{${bookCode}}{Chapter Index}}
         \\setcounter{footnote}{0}
         \\hypertarget{${bookCode}}{\\section*{${bookName}}}
+        \\renewcommand{\\arraystretch}{1.5}
+        \\begin{tabular}{r r r r r r r r r r}
     `
 
     for (let i = 0; i < chapterCount; i++) {
         bookContent += `\\hyperlink{${bookCode}${i+1}}{${i+1}}\n`
+
+        if (i === chapterCount - 1) {
+            continue
+        }
+
+
+        if (i % 10 === 9) {
+            bookContent += ' \\\\\n'
+        } else {
+            bookContent += ' & '
+        }
     }
+
+    bookContent += '\\end{tabular}'
 
     for (const node of content) {
         switch (node.type) {
@@ -62,6 +77,7 @@ function renderBookIndex({ books }) {
     var bookContent = `
         \\thispagestyle{empty}
         \\hypertarget{index}{\\section*{Books}}
+        \\renewcommand{\\arraystretch}{1.5}
         \\begin{tabularx}{\\textwidth}{X X X}
     `
 
