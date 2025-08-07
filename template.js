@@ -24,6 +24,7 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
                 break
             }
             case 'paragraph': {
+                bookContent += '\n\n';
                 for (const child of node.children) {
                     switch(child.type) {
                         case 'verseNumber': {
@@ -70,11 +71,12 @@ function documentOutline(content) {
     \\usepackage{fancyhdr}
 
     \\setlength{\\parindent}{0pt}
+    \\setlength{\\parskip}{0.3em}
 
     % Smaller verse and chapter numbers
     \\newcommand{\\vnum}[1]{{\\scriptsize #1}\\,}
 
-    \\newcommand{\\sectionheading}[1]{\\vspace{1em}\\textbf{\\normalsize #1}\\par\\vspace{0.5em}}
+    \\newcommand{\\sectionheading}[1]{\\vspace{0.7em}\\textbf{\\normalsize #1}\\par\\vspace{0.2em}}
 
     % Chapter label (linked back to chapter index)
     \\newcommand{\\chapterlabel}[2]{%
