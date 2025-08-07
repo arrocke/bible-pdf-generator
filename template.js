@@ -28,9 +28,9 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
                     switch(child.type) {
                         case 'verseNumber': {
                             if (child.verse === 1) {
-                                bookContent += ` \\chapterlabel{${bookCode}}{${child.chapter}} `
+                                bookContent += ` \\chapterlabel{${bookCode}}{${child.chapter}}`
                             } else {
-                                bookContent += ` \\vnum{${child.verse}} `
+                                bookContent += ` \\vnum{${child.verse}}`
                             }
                             break
                         }
@@ -72,9 +72,9 @@ function documentOutline(content) {
     \\setlength{\\parindent}{0pt}
 
     % Smaller verse and chapter numbers
-    \\newcommand{\\vnum}[1]{\\small{#1}}
+    \\newcommand{\\vnum}[1]{{\\scriptsize #1}\\,}
 
-    \\newcommand{\\sectionheading}[1]{\\vspace{1em}\\textbf{\\large #1}\\par\\vspace{0.5em}}
+    \\newcommand{\\sectionheading}[1]{\\vspace{1em}\\textbf{\\normalsize #1}\\par\\vspace{0.5em}}
 
     % Chapter label (linked back to chapter index)
     \\newcommand{\\chapterlabel}[2]{%
