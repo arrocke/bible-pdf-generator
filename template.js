@@ -11,7 +11,12 @@ export function render({ books }) {
 
 /** @param {{ bookName: string; bookCode: string; chapterCount: number }} */
 export function renderBook({ bookName, bookCode, chapterCount, content }) {
-    var bookContent = `\\newpage\\setcounter{footnote}{0}\\hypertarget{${bookCode}}{\\section*{${bookName}}}`
+    var bookContent = `
+        \\newpage
+        \\fancyhead[R]{\\hyperlink{index}{Book Index}\\quad\\hyperlink{${bookCode}}{Chapter Index}}
+        \\setcounter{footnote}{0}
+        \\hypertarget{${bookCode}}{\\section*{${bookName}}}
+    `
 
     for (let i = 0; i < chapterCount; i++) {
         bookContent += `\\hyperlink{${bookCode}${i+1}}{${i+1}}\n`
@@ -29,7 +34,7 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
                     switch(child.type) {
                         case 'verseNumber': {
                             if (child.verse === 1) {
-                                bookContent += ` \\chapterlabel{${bookCode}}{${child.chapter}}`
+                                bookContent += ` \\chapterlabel{${bookCode}}{${bookName}}{${child.chapter}}`
                             } else {
                                 bookContent += ` \\vnum{${child.verse}}`
                             }
@@ -54,7 +59,7 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
 
 /** @param {{ books: { bookName: string; bookCode: string; }[] }} */
 function renderBookIndex({ books }) {
-    var bookContent = `\\newpage\\hypertarget{index}{\\section*{Books}}\n`
+    var bookContent = `\\thispagestyle{empty}\\hypertarget{index}{\\section*{Books}}\n`
 
     for (const book of books) {
         bookContent += `\\hyperlink{${book.bookCode}}{${book.bookName}}\n`
@@ -72,6 +77,7 @@ function documentOutline(content) {
 
     \\setlength{\\parindent}{0pt}
     \\setlength{\\parskip}{0.3em}
+    \\setlength{\\headheight}{16pt}
 
     % Smaller verse and chapter numbers
     \\newcommand{\\vnum}[1]{{\\scriptsize #1}\\,}
@@ -79,10 +85,10 @@ function documentOutline(content) {
     \\newcommand{\\sectionheading}[1]{\\vspace{0.7em}\\textbf{\\normalsize #1}\\par\\vspace{0.2em}}
 
     % Chapter label (linked back to chapter index)
-    \\newcommand{\\chapterlabel}[2]{%
-        \\hypertarget{#1#2}{}%
-        \\hyperlink{#1}{\\vnum{#2:1}}%
-    }
+    \\newcommand{\\chapterlabel}[3]{\\hypertarget{#1#3}{}\\markboth{#2 #3}{#2 #3}\\vnum{#3:1}}
+
+    \\pagestyle{fancy}
+    \\fancyhead[L]{\\leftmark}
 
     \\begin{document}
 
