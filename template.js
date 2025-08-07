@@ -2,7 +2,7 @@
 /** @param {{ books: { bookName: string; bookCode: string; chapterCount: number }[] }} */
 export function render({ books }) {
     let bookContent = renderBookIndex({ books });
-    for (const book of books) {
+    for (const book of books.slice(0, 1)) {
         bookContent += renderBook(book)
     }
 
@@ -59,11 +59,32 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
 
 /** @param {{ books: { bookName: string; bookCode: string; }[] }} */
 function renderBookIndex({ books }) {
-    var bookContent = `\\thispagestyle{empty}\\hypertarget{index}{\\section*{Books}}\n`
+    var bookContent = `
+        \\thispagestyle{empty}
+        \\hypertarget{index}{\\section*{Books}}
+        \\begin{tabularx}{\\textwidth}{X X X}
+    `
 
+    let i = 0;
     for (const book of books) {
         bookContent += `\\hyperlink{${book.bookCode}}{${book.bookName}}\n`
+
+        if (i === books.length - 1) {
+            continue
+        }
+
+        if (i % 3 === 2) {
+            bookContent += ' \\\\\n'
+        } else {
+            bookContent += ' & '
+        }
+
+        i++;
     }
+
+    bookContent += `
+        \\end{tabularx}
+    `
 
     return bookContent
 }
@@ -74,6 +95,8 @@ function documentOutline(content) {
     \\usepackage[margin=1in]{geometry}
     \\usepackage[colorlinks=true, linkcolor=blue]{hyperref}
     \\usepackage{fancyhdr}
+    \\usepackage{tabularx}
+
 
     \\setlength{\\parindent}{0pt}
     \\setlength{\\parskip}{0.3em}
