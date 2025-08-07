@@ -66,7 +66,7 @@ function renderBookIndex({ books }) {
 function documentOutline(content) {
     return `\\documentclass[12pt]{article}
     \\usepackage[margin=1in]{geometry}
-    \\usepackage{hyperref}
+    \\usepackage[colorlinks=true, linkcolor=blue]{hyperref}
     \\usepackage{fancyhdr}
 
     \\setlength{\\parindent}{0pt}
