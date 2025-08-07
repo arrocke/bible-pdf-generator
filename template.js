@@ -1,7 +1,7 @@
 
-/** @param {{ books: { bookName: string; chapterCount: number }[] }} */
+/** @param {{ books: { bookName: string; bookCode: string; chapterCount: number }[] }} */
 export function render({ books }) {
-    let bookContent = ''
+    let bookContent = renderBookIndex({ books });
     for (const book of books) {
         bookContent += renderBook(book)
     }
@@ -46,6 +46,17 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
                 break
             }
         }
+    }
+
+    return bookContent
+}
+
+/** @param {{ books: { bookName: string; bookCode: string; }[] }} */
+function renderBookIndex({ books }) {
+    var bookContent = `\\newpage\\hypertarget{index}{\\section*{Books}}\n`
+
+    for (const book of books) {
+        bookContent += `\\hyperlink{${book.bookCode}}{${book.bookName}}\n`
     }
 
     return bookContent
