@@ -11,7 +11,7 @@ export function render({ books }) {
 
 /** @param {{ bookName: string; bookCode: string; chapterCount: number }} */
 export function renderBook({ bookName, bookCode, chapterCount, content }) {
-    var bookContent = `\\newpage\\hypertarget{${bookCode}}{\\section*{${bookName}}}`
+    var bookContent = `\\newpage\\setcounter{footnote}{0}\\hypertarget{${bookCode}}{\\section*{${bookName}}}`
 
     for (let i = 0; i < chapterCount; i++) {
         bookContent += `\\hyperlink{${bookCode}${i+1}}{${i+1}}\n`
