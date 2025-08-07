@@ -8,6 +8,7 @@ const client = new BibleClient();
 const collection = await client.fetch_collection();
 const extras = await collection.fetch_translation_extras(TRANSLATION_ID);
 const books = collection.get_books(TRANSLATION_ID);
+const translation = collection.get_translation(TRANSLATION_ID);
 
 const parsedBooksContent = []
 for (const book of books) {
@@ -32,7 +33,12 @@ for (const book of books) {
 
 }
 
-    console.log(render({ books: parsedBooksContent }))
+    console.log(render({
+        translationName: translation.name_local,
+        translationShortName: translation.name_local_abbrev,
+        books: parsedBooksContent,
+        attribution: translation.attribution
+    }))
 
 function parseParagraphNode(node, acc, chapter) {
     const tag = Object.getOwnPropertyNames(node)[0]

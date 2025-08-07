@@ -1,12 +1,13 @@
 
-/** @param {{ books: { bookName: string; bookCode: string; chapterCount: number }[] }} */
-export function render({ books }) {
+/** @param {{ translationName: string; translationShortName: string; books: { bookName: string; bookCode: string; chapterCount: number }[], attribution: string }} */
+export function render({ translationName, translationShortName, books, attribution }) {
     let bookContent = renderBookIndex({ books });
+
     for (const book of books) {
         bookContent += renderBook(book)
     }
 
-    return documentOutline(bookContent)
+    return documentOutline({ title: translationName, shortTitle: translationShortName, attribution, content: bookContent })
 }
 
 /** @param {{ bookName: string; bookCode: string; chapterCount: number }} */
@@ -76,9 +77,10 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
 function renderBookIndex({ books }) {
     var bookContent = `
         \\thispagestyle{empty}
-        \\hypertarget{index}{\\section*{Books}}
+        \\hypertarget{index}{}
         \\renewcommand{\\arraystretch}{1.5}
-        \\begin{tabularx}{\\textwidth}{X X X}
+        \\begin{center}
+        \\begin{tabular}{l@{\\hskip 4em} l @{\\hskip 4em}l}
     `
 
     let i = 0;
@@ -99,20 +101,17 @@ function renderBookIndex({ books }) {
     }
 
     bookContent += `
-        \\end{tabularx}
+        \\end{tabular}\\end{center}
     `
 
     return bookContent
 }
 
-/** @param {string} content */
-function documentOutline(content) {
+function documentOutline({ title, shortTitle, attribution, content }) {
     return `\\documentclass[12pt]{article}
     \\usepackage[margin=1in]{geometry}
     \\usepackage[colorlinks=true, linkcolor=blue]{hyperref}
     \\usepackage{fancyhdr}
-    \\usepackage{tabularx}
-
 
     \\setlength{\\parindent}{0pt}
     \\setlength{\\parskip}{0.3em}
@@ -128,8 +127,19 @@ function documentOutline(content) {
 
     \\pagestyle{fancy}
     \\fancyhead[L]{\\leftmark}
+    \\fancyhead[C]{\\headertitle}
+
+    \\title{${title}}
+    \\date{}
+    \\author{}
+    \\newcommand{\\headertitle}{${shortTitle}}
+
 
     \\begin{document}
+
+    \\vspace{-2em}
+    \\maketitle
+    \\vspace{-2em}
 
     ${content}
 
