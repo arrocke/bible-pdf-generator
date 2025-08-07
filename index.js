@@ -25,6 +25,7 @@ for (const book of books) {
 
     parsedBooksContent.push({
         bookName: book.name_local,
+        bookCode: book.id,
         chapterCount: extras.get_chapters(book.id).length,
         content: context.nodes
     })

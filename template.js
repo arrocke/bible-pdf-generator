@@ -9,12 +9,12 @@ export function render({ books }) {
     return documentOutline(bookContent)
 }
 
-/** @param {{ bookName: string; chapterCount: number }} */
-export function renderBook({ bookName, chapterCount, content }) {
-    var bookContent = '\\newpage\\hypertarget{index}{\\section*{${bookName}}}'
+/** @param {{ bookName: string; bookCode: string; chapterCount: number }} */
+export function renderBook({ bookName, bookCode, chapterCount, content }) {
+    var bookContent = `\\newpage\\hypertarget{${bookCode}}{\\section*{${bookName}}}`
 
     for (let i = 0; i < chapterCount; i++) {
-        bookContent += `\\hyperlink{ch${i+1}}{${i+1}}\n`
+        bookContent += `\\hyperlink{${bookCode}${i+1}}{${i+1}}\n`
     }
 
     for (const node of content) {
@@ -28,7 +28,7 @@ export function renderBook({ bookName, chapterCount, content }) {
                     switch(child.type) {
                         case 'verseNumber': {
                             if (child.verse === 1) {
-                                bookContent += ` \\chapterlabel{${child.chapter}} `
+                                bookContent += ` \\chapterlabel{${bookCode}}{${child.chapter}} `
                             } else {
                                 bookContent += ` \\vnum{${child.verse}} `
                             }
@@ -57,8 +57,6 @@ function documentOutline(content) {
     \\usepackage[margin=1in]{geometry}
     \\usepackage{hyperref}
     \\usepackage{fancyhdr}
-    \\usepackage{titlesec}
-    \\usepackage{lipsum} % for placeholder text
 
     \\setlength{\\parindent}{0pt}
 
@@ -68,9 +66,9 @@ function documentOutline(content) {
     \\newcommand{\\sectionheading}[1]{\\vspace{1em}\\textbf{\\large #1}\\par\\vspace{0.5em}}
 
     % Chapter label (linked back to chapter index)
-    \\newcommand{\\chapterlabel}[1]{%
-        \\hypertarget{ch#1}{}%
-        \\hyperlink{index}{\\vnum{#1:1}}%
+    \\newcommand{\\chapterlabel}[2]{%
+        \\hypertarget{#1#2}{}%
+        \\hyperlink{#1}{\\vnum{#2:1}}%
     }
 
     \\begin{document}

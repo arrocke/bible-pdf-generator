@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "main": "index.js",
   "type": "module",
-  "scripts": {},
+  "scripts": {
+      "build": "mkdir -p build && node index.js > build/bible.tex && pdflatex --output-directory=build build/bible.tex"
+  },
   "license": "MIT",
   "dependencies": {
     "@gracious.tech/fetch-client": "1.0.0",
