@@ -109,17 +109,17 @@ function renderBookIndex({ books }) {
 }
 
 function documentOutline({ title, shortTitle, attribution, content }) {
-    return `\\documentclass[12pt]{article}
+    return `\\documentclass[14pt]{extarticle}
     \\usepackage[margin=1in]{geometry}
     \\usepackage[colorlinks=true, linkcolor=blue!90]{hyperref}
     \\usepackage{fancyhdr}
     \\usepackage{xcolor}
 
-    \\color{black!90}
+    \\color{black}
 
     \\setlength{\\parindent}{0pt}
     \\setlength{\\parskip}{0.3em}
-    \\setlength{\\headheight}{16pt}
+    \\setlength{\\headheight}{17pt}
 
     % Smaller verse and chapter numbers
     \\newcommand{\\vnum}[1]{{\\scriptsize #1}\\,}
@@ -134,16 +134,15 @@ function documentOutline({ title, shortTitle, attribution, content }) {
     \\fancyhead[C]{\\headertitle}
 
     \\title{${title}}
-    \\date{}
     \\author{}
+    \\date{}
     \\newcommand{\\headertitle}{${shortTitle}}
 
 
     \\begin{document}
 
-    \\vspace{-2em}
     \\maketitle
-    \\vspace{-2em}
+    \\vspace{-5em}
 
     ${content}
 
