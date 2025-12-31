@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 
-const REFERENCE_REGEX = /(\w+)(?: (\d+)(?::(\d+))?(?:-(\d+)(?::(\d+))?)?)?/
+const REFERENCE_REGEX = /((?:\d )?\w+)(?: (\d+)(?::(\d+))?(?:-(\d+)(?::(\d+))?)?)?/
 
 export function parsePlanFile(fileName) {
     const fileData = readFileSync(fileName, { encoding: 'utf8' })

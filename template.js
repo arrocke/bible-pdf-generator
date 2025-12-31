@@ -225,6 +225,16 @@ function renderPlanIndex({ plan }) {
         \\renewcommand{\\arraystretch}{1.5}
     `
 
+    for (let i = 0; i < plan.length; i++) {
+        const planDay = plan[i]
+        content += `\n\n\\textbf{\\hyperlink{day${i+1}}{Day ${i+1}: ${planDay.text}}}\n`
+    }
+
+
+    // The following was an attempt to make two columns of plan days,
+    // but doesn't work with longer reference strings
+
+    /*
     const pageSize = 50
 
     const pages = Math.ceil(plan.length / pageSize)
@@ -265,6 +275,7 @@ function renderPlanIndex({ plan }) {
             \\end{tabular}\\end{center}
         `
     }
+    */
 
     return content
 }
@@ -334,19 +345,19 @@ const BOOK_CODE_MAP = {
   "Ps": "psa",
   "Pro": "pro",
   "Ecc": "ecc",
-  "Sos": "son",
+  "Sos": "sng",
   "Isa": "isa",
   "Jer": "jer",
   "Lam": "lam",
   "Eze": "ezk",
   "Dan": "dan",
   "Hos": "hos",
-  "Joe": "joe",
+  "Joe": "jol",
   "Amo": "amo",
   "Oba": "oba",
   "Jon": "jon",
   "Mic": "mic",
-  "Nah": "nah",
+  "Nah": "nam",
   "Hab": "hab",
   "Zep": "zep",
   "Hag": "hag",
@@ -362,7 +373,7 @@ const BOOK_CODE_MAP = {
   "2 Co": "2co",
   "Gal": "gal",
   "Eph": "eph",
-  "Phil": "phi",
+  "Phil": "php",
   "Col": "col",
   "1 Th": "1th",
   "2 Th": "2th",
@@ -371,7 +382,7 @@ const BOOK_CODE_MAP = {
   "Tit": "tit",
   "Phlm": "phm",
   "Heb": "heb",
-  "Jam": "jam",
+  "Jam": "jas",
   "1 Pe": "1pe",
   "2 Pe": "2pe",
   "1 Jn": "1jn",
