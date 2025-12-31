@@ -4,7 +4,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-      "build": "mkdir -p build && node index.js > build/bible.tex && pdflatex --output-directory=build build/bible.tex"
+      "build": "mkdir -p build && node index.js > build/bible.tex && pdflatex --output-directory=build build/bible.tex",
+      "build:latex": "mkdir -p build && node index.js"
   },
   "license": "MIT",
   "dependencies": {

@@ -1,6 +1,6 @@
 
 /** @param {{ translationName: string; translationShortName: string; books: { bookName: string; bookCode: string; chapterCount: number }[], attribution: string }} */
-export function render({ translationName, translationShortName, books, attribution }) {
+export function renderBible({ translationName, translationShortName, books, attribution }) {
     let bookContent = renderBookIndex({ books });
 
     for (const book of books) {
@@ -8,6 +8,19 @@ export function render({ translationName, translationShortName, books, attributi
     }
 
     return documentOutline({ title: translationName, shortTitle: translationShortName, attribution, content: bookContent })
+}
+
+export function renderPlan({ translationName, translationShortName, books, attribution, plan }) {
+    let content = renderPlanIndex({ plan })
+
+    for (let day = 0; day < plan.length; day++) {
+        content += renderPlanDay({
+            day: day + 1,
+            planDay: plan[day]
+        })
+    }
+
+    return documentOutline({ title: translationName, shortTitle: translationShortName, attribution, content })
 }
 
 /** @param {{ bookName: string; bookCode: string; chapterCount: number }} */
@@ -47,7 +60,7 @@ function renderChapterIndex({ bookCode, chapterCount }) {
 }
 
 /** @param {{ bookCode: string; }} */
-function renderHeaderIndexLinks({bookCode}) {
+function renderBibleHeaderIndexLinks({bookCode}) {
     return `
         \\fancyhead[R]{\\hyperlink{index}{Book Index}\\quad\\hyperlink{${bookCode}}{Chapter Index}}
     `
@@ -57,7 +70,7 @@ function renderHeaderIndexLinks({bookCode}) {
 function renderBookPreamble({ bookCode, chapterCount, bookName }) {
     let content = `
         \\newpage
-        ${renderHeaderIndexLinks({ bookCode })}
+        ${renderBibleHeaderIndexLinks({ bookCode })}
         \\setcounter{footnote}{0}
         \\hypertarget{${bookCode}}{\\section*{${bookName}}}
     `
@@ -105,6 +118,18 @@ function renderText({ nodes }) {
     return content
 }
 
+/** @param {{ day: number, planDay: any }} */
+function renderPlanDay({ day, planDay }) {
+    let content = `
+        \\newpage
+        \\fancyhead[R]{\\hyperlink{index}{Plan Index}}
+        \\setcounter{footnote}{0}
+        \\hypertarget{day${day}}{\\section*{Day ${day}: ${planDay.text}}}
+    `
+
+    return content
+}
+
 /** @param {{ books: { bookName: string; bookCode: string; }[] }} */
 function renderBookIndex({ books }) {
     var bookContent = `
@@ -138,6 +163,58 @@ function renderBookIndex({ books }) {
     `
 
     return bookContent
+}
+
+/** @param {{ plan: Array<{ text: string }> }} */
+function renderPlanIndex({ plan }) {
+    var content = `
+        \\thispagestyle{empty}
+        \\hypertarget{index}{}
+        \\renewcommand{\\arraystretch}{1.5}
+    `
+
+    const pageSize = 50
+
+    const pages = Math.ceil(plan.length / pageSize)
+
+    for (let p = 0; p < pages; p++) {
+        if (p > 0) {
+            content += '\\newpage'
+        }
+
+        content += `
+            \\begin{center}
+            \\begin{tabular}{l@{\\hskip 4em} l @{\\hskip 4em}l}
+        `
+
+        const start = p * pageSize
+
+        const colSize = Math.ceil(Math.min(plan.length - start, pageSize) / 2)
+
+        const rows = [plan.slice(start, start + colSize), plan.slice(start + colSize, start + pageSize)]
+
+        for (let r = 0; r < rows[0].length; r++) {
+            if (r > 0) {
+                content += ' \\\\\n'
+            }
+
+            const index = start + r + 1
+
+            let planDay = rows[0][r];
+            content += `\\textbf{\\hyperlink{day${index}}{${index}: ${planDay.text}}}\n`
+
+            planDay = rows[1][r];
+            if (planDay) {
+                content += ` & \\textbf{\\hyperlink{day${index + colSize}}{${index + colSize}: ${planDay.text}}}\n`
+            }
+        }
+
+        content += `
+            \\end{tabular}\\end{center}
+        `
+    }
+
+    return content
 }
 
 function documentOutline({ title, shortTitle, attribution, content }) {
