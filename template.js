@@ -12,17 +12,22 @@ export function render({ translationName, translationShortName, books, attributi
 
 /** @param {{ bookName: string; bookCode: string; chapterCount: number }} */
 export function renderBook({ bookName, bookCode, chapterCount, content }) {
-    var bookContent = `
-        \\newpage
-        \\fancyhead[R]{\\hyperlink{index}{Book Index}\\quad\\hyperlink{${bookCode}}{Chapter Index}}
-        \\setcounter{footnote}{0}
-        \\hypertarget{${bookCode}}{\\section*{${bookName}}}
+    let bookContent = renderBookPreamble({ bookCode, chapterCount, bookName})
+
+    bookContent += renderText({ nodex: content })
+
+    return bookContent
+}
+
+/** @param {{ bookCode: string chapterCount: number }} */
+function renderChapterIndex({ bookCode, chapterCount }) {
+    let content = `
         \\renewcommand{\\arraystretch}{1.5}
         \\begin{tabular}{r r r r r r r r r r}
     `
 
     for (let i = 0; i < chapterCount; i++) {
-        bookContent += `\\textbf{\\hyperlink{${bookCode}${i+1}}{${i+1}}}\n`
+        content += `\\textbf{\\hyperlink{${bookCode}${i+1}}{${i+1}}}\n`
 
         if (i === chapterCount - 1) {
             continue
@@ -30,38 +35,65 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
 
 
         if (i % 10 === 9) {
-            bookContent += ' \\\\\n'
+            content += ' \\\\\n'
         } else {
-            bookContent += ' & '
+            content += ' & '
         }
     }
 
-    bookContent += '\\end{tabular}'
+    content += '\\end{tabular}'
 
-    for (const node of content) {
+    return content
+}
+
+/** @param {{ bookCode: string; }} */
+function renderHeaderIndexLinks({bookCode}) {
+    return `
+        \\fancyhead[R]{\\hyperlink{index}{Book Index}\\quad\\hyperlink{${bookCode}}{Chapter Index}}
+    `
+}
+
+/** @param {{ bookCode: string chapterCount: number, bookName: string }} */
+function renderBookPreamble({ bookCode, chapterCount, bookName }) {
+    let content = `
+        \\newpage
+        ${renderHeaderIndexLinks({ bookCode })}
+        \\setcounter{footnote}{0}
+        \\hypertarget{${bookCode}}{\\section*{${bookName}}}
+    `
+
+    content += renderChapterIndex({ bookCode, chapterCount })
+
+    return content
+}
+
+function renderText({ nodes }) {
+    let content = ''
+
+    for (const node of nodes) {
         switch (node.type) {
             case 'heading': {
-                bookContent += `\n\n\\sectionheading{${node.text}}\n`
+                content += `\n\n\\sectionheading{${node.text}}\n`
                 break
             }
             case 'paragraph': {
-                bookContent += '\n\n';
+                content += '\n\n';
                 for (const child of node.children) {
                     switch(child.type) {
                         case 'verseNumber': {
                             if (child.verse === 1) {
-                                bookContent += ` \\chapterlabel{${bookCode}}{${bookName}}{${child.chapter}}`
+                                content += ` \\chapterlabel{${bookCode}}{${bookName}}{${child.chapter}}`
                             } else {
-                                bookContent += ` \\vnum{${child.verse}}`
+                                content += ` \\vnum{${child.verse}}`
                             }
                             break
                         }
                         case 'text': {
-                            bookContent += child.text
+                            content += child.text
                             break
                         }
                         case 'footnote': {
-                            bookContent += `\\footnote{${child.content}} `
+                            content += `\\footnote{${child.content}} `
                         }
                     }
                 }
@@ -70,7 +102,7 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
         }
     }
 
-    return bookContent
+    return content
 }
 
 /** @param {{ books: { bookName: string; bookCode: string; }[] }} */
