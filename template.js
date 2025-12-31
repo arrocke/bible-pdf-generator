@@ -16,7 +16,8 @@ export function renderPlan({ translationName, translationShortName, books, attri
     for (let day = 0; day < plan.length; day++) {
         content += renderPlanDay({
             day: day + 1,
-            planDay: plan[day]
+            planDay: plan[day],
+            books
         })
     }
 
@@ -27,7 +28,7 @@ export function renderPlan({ translationName, translationShortName, books, attri
 export function renderBook({ bookName, bookCode, chapterCount, content }) {
     let bookContent = renderBookPreamble({ bookCode, chapterCount, bookName})
 
-    bookContent += renderText({ nodex: content })
+    bookContent += renderText({ nodes: content, bookName, bookCode })
 
     return bookContent
 }
@@ -80,7 +81,7 @@ function renderBookPreamble({ bookCode, chapterCount, bookName }) {
     return content
 }
 
-function renderText({ nodes }) {
+function renderText({ nodes, bookCode, bookName }) {
     let content = ''
 
     for (const node of nodes) {
@@ -119,13 +120,64 @@ function renderText({ nodes }) {
 }
 
 /** @param {{ day: number, planDay: any }} */
-function renderPlanDay({ day, planDay }) {
+function renderPlanDay({ day, planDay, books }) {
     let content = `
         \\newpage
         \\fancyhead[R]{\\hyperlink{index}{Plan Index}}
         \\setcounter{footnote}{0}
         \\hypertarget{day${day}}{\\section*{Day ${day}: ${planDay.text}}}
     `
+
+    for (const reference of planDay.references) {
+        content += `\n\n\\vspace{1em}\\textbf{\\large ${reference.text}}\n\n`
+
+        const book = books.find(book => book.bookCode === BOOK_CODE_MAP[reference.bookCode])
+        if (!book) {
+            console.error(`book ${reference.bookCode} not found`)
+            continue
+        }
+
+        let startIndex = book.content.findIndex(node => {
+            if (node.type !== 'paragraph') {
+                return false
+            }
+
+            return node.children.some(child =>
+                child.type === 'verseNumber' &&
+                child.chapter === reference.startChapter
+            )
+        })
+        if (book.content[startIndex - 1]?.type === 'heading') {
+            startIndex -= 1;
+        }
+
+        let endIndex = book.content.findIndex(node => {
+            if (node.type !== 'paragraph') {
+                return false
+            }
+
+            return node.children.some(child => 
+                child.type === 'verseNumber' &&
+                (child.chapter > reference.endChapter || (child.chapter === reference.endChapter && child.verseNumber > reference.endVerse))
+            )
+        })
+        if (endIndex === -1) {
+            endIndex = book.content.length
+        }
+        if (book.content[endIndex - 1]?.type === 'heading') {
+            const lastNode = book.content[endIndex]
+            const verseNumberNode = lastNode?.children[0]
+            const passageEndsWithinParagraph = verseNumberNode?.type === 'verseNumber' && (verseNumberNode.chapter < reference.endChapter || (verseNumberNode.chapter === reference.endChapter && verseNumberNode.verseNumber <= reference.endVerse))
+
+            if (!passageEndsWithinParagraph) {
+                endIndex -= 1;
+            }
+        }
+
+        const nodes = book.content.slice(startIndex, endIndex)
+
+        content += renderText({ nodes, bookCode: book.bookCode, bookName: book.bookName })
+    }
 
     return content
 }
@@ -259,3 +311,72 @@ function documentOutline({ title, shortTitle, attribution, content }) {
     `
 }
 
+
+const BOOK_CODE_MAP = {
+  "Gen": "gen",
+  "Ex": "exo",
+  "Lev": "lev",
+  "Num": "num",
+  "Deut": "deu",
+  "Josh": "jos",
+  "Jdg": "jdg",
+  "Rut": "rut",
+  "1 Sa": "1sa",
+  "2 Sa": "2sa",
+  "1 Kgs": "1ki",
+  "2 Kgs": "2ki",
+  "1 Chr": "1ch",
+  "2 Chr": "2ch",
+  "Ezr": "ezr",
+  "Neh": "neh",
+  "Est": "est",
+  "Job": "job",
+  "Ps": "psa",
+  "Pro": "pro",
+  "Ecc": "ecc",
+  "Sos": "son",
+  "Isa": "isa",
+  "Jer": "jer",
+  "Lam": "lam",
+  "Eze": "ezk",
+  "Dan": "dan",
+  "Hos": "hos",
+  "Joe": "joe",
+  "Amo": "amo",
+  "Oba": "oba",
+  "Jon": "jon",
+  "Mic": "mic",
+  "Nah": "nah",
+  "Hab": "hab",
+  "Zep": "zep",
+  "Hag": "hag",
+  "Zec": "zec",
+  "Mal": "mal",
+  "Mat": "mat",
+  "Mk": "mrk",
+  "Luk": "luk",
+  "John": "jhn",
+  "Acts": "act",
+  "Rom": "rom",
+  "1 Co": "1co",
+  "2 Co": "2co",
+  "Gal": "gal",
+  "Eph": "eph",
+  "Phil": "phi",
+  "Col": "col",
+  "1 Th": "1th",
+  "2 Th": "2th",
+  "1 Ti": "1ti",
+  "2 Ti": "2ti",
+  "Tit": "tit",
+  "Phlm": "phm",
+  "Heb": "heb",
+  "Jam": "jam",
+  "1 Pe": "1pe",
+  "2 Pe": "2pe",
+  "1 Jn": "1jn",
+  "2 Jn": "2jn",
+  "3 Jn": "3jn",
+  "Jude": "jud",
+  "Rev": "rev"
+};

@@ -25,10 +25,10 @@ export function parsePlanFile(fileName) {
             parsedReferences.push({
                 text: reference.trim(),
                 bookCode: match[1],
-                startChapter: match[2] ?? 1,
-                startVerse: match[3] ?? 1,
-                endChapter: match[4] ?? match[2] ?? 1000,
-                endVerse: match[5] ?? 1000
+                startChapter: parseInt(match[2] ?? 1),
+                startVerse: parseInt(match[3] ?? 1),
+                endChapter: parseInt(match[4] ?? match[2] ?? 1000),
+                endVerse: parseInt(match[5] ?? 1000)
             })
         }
 
