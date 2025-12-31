@@ -83,21 +83,22 @@ function renderBookIndex({ books }) {
         \\begin{tabular}{l@{\\hskip 4em} l @{\\hskip 4em}l}
     `
 
-    let i = 0;
-    for (const book of books) {
+
+    const bookRows = [books.slice(0, 22), books.slice(22, 44), books.slice(44, 66)]
+
+    for (let r = 0; r < bookRows[0].length; r++) {
+        if (r > 0) {
+            bookContent += ' \\\\\n'
+        }
+
+        let book = bookRows[0][r];
         bookContent += `\\textbf{\\hyperlink{${book.bookCode}}{${book.bookName}}}\n`
 
-        if (i === books.length - 1) {
-            continue
-        }
+        book = bookRows[1][r];
+        bookContent += ` & \\textbf{\\hyperlink{${book.bookCode}}{${book.bookName}}}\n`
 
-        if (i % 3 === 2) {
-            bookContent += ' \\\\\n'
-        } else {
-            bookContent += ' & '
-        }
-
-        i++;
+        book = bookRows[2][r];
+        bookContent += ` & \\textbf{\\hyperlink{${book.bookCode}}{${book.bookName}}}\n`
     }
 
     bookContent += `
