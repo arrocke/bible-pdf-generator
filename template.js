@@ -22,7 +22,7 @@ export function renderBook({ bookName, bookCode, chapterCount, content }) {
     `
 
     for (let i = 0; i < chapterCount; i++) {
-        bookContent += `\\hyperlink{${bookCode}${i+1}}{${i+1}}\n`
+        bookContent += `\\textbf{\\hyperlink{${bookCode}${i+1}}{${i+1}}}\n`
 
         if (i === chapterCount - 1) {
             continue
@@ -85,7 +85,7 @@ function renderBookIndex({ books }) {
 
     let i = 0;
     for (const book of books) {
-        bookContent += `\\hyperlink{${book.bookCode}}{${book.bookName}}\n`
+        bookContent += `\\textbf{\\hyperlink{${book.bookCode}}{${book.bookName}}}\n`
 
         if (i === books.length - 1) {
             continue
@@ -110,8 +110,11 @@ function renderBookIndex({ books }) {
 function documentOutline({ title, shortTitle, attribution, content }) {
     return `\\documentclass[12pt]{article}
     \\usepackage[margin=1in]{geometry}
-    \\usepackage[colorlinks=true, linkcolor=blue]{hyperref}
+    \\usepackage[colorlinks=true, linkcolor=blue!90]{hyperref}
     \\usepackage{fancyhdr}
+    \\usepackage{xcolor}
+
+    \\color{black!90}
 
     \\setlength{\\parindent}{0pt}
     \\setlength{\\parskip}{0.3em}
