@@ -81,7 +81,7 @@ function renderBookPreamble({ bookCode, chapterCount, bookName }) {
     return content
 }
 
-function renderText({ nodes, bookCode, bookName }) {
+function renderText({ nodes, bookCode, bookName, headingHint = true }) {
     let content = ''
 
     for (const node of nodes) {
@@ -96,7 +96,10 @@ function renderText({ nodes, bookCode, bookName }) {
                     switch(child.type) {
                         case 'verseNumber': {
                             if (child.verse === 1) {
-                                content += ` \\chapterlabel{${bookCode}}{${bookName}}{${child.chapter}}`
+                                content += ` \\chapterlabel{${bookCode}}{${child.chapter}}`
+                                if (headingHint) {
+                                    content += `\\markboth{${bookName} ${child.chapter}}{${bookName} ${child.chapter}}`
+                                }
                             } else {
                                 content += ` \\vnum{${child.verse}}`
                             }
@@ -123,6 +126,7 @@ function renderText({ nodes, bookCode, bookName }) {
 function renderPlanDay({ day, planDay, books }) {
     let content = `
         \\newpage
+        \\markboth{Day ${day}}{Day ${day}}
         \\fancyhead[R]{\\hyperlink{index}{Plan Index}}
         \\setcounter{footnote}{0}
         \\hypertarget{day${day}}{\\section*{Day ${day}: ${planDay.text}}}
@@ -176,7 +180,7 @@ function renderPlanDay({ day, planDay, books }) {
 
         const nodes = book.content.slice(startIndex, endIndex)
 
-        content += renderText({ nodes, bookCode: book.bookCode, bookName: book.bookName })
+        content += renderText({ nodes, bookCode: book.bookCode, bookName: book.bookName, headingHint: false })
     }
 
     return content
@@ -299,7 +303,7 @@ function documentOutline({ title, shortTitle, attribution, content }) {
     \\newcommand{\\sectionheading}[1]{\\vspace{0.7em}\\textbf{\\normalsize #1}\\par\\vspace{0.2em}}
 
     % Chapter label (linked back to chapter index)
-    \\newcommand{\\chapterlabel}[3]{\\hypertarget{#1#3}{}\\markboth{#2 #3}{#2 #3}\\vnum{#3:1}}
+    \\newcommand{\\chapterlabel}[2]{\\hypertarget{#1#2}{}\\vnum{#2:1}}
 
     \\pagestyle{fancy}
     \\fancyhead[L]{\\leftmark}
